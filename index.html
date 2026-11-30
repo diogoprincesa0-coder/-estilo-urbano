@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chic - Painel do Criador</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Fundo limpo e suave sem imagem */
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+
+        /* --- TELA DE ACOLHIMENTO --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Texto em Times New Roman 14px */
+        #splash-screen .welcome-text {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14px;
+            color: #222222;
+            background-color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #cccccc;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        #splash-screen .sub-text {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14px;
+            color: #555555;
+            background-color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 4px;
+            border: 1px solid #dddddd;
+        }
+
+        /* --- CONTEÚDO PRINCIPAL --- */
+        #main-content {
+            display: none;
+            padding: 20px;
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: #ffffff;
+            border: 1px solid #cccccc;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        header h2 {
+            font-size: 20px;
+            color: #333333;
+            letter-spacing: 1px;
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            background-color: #e0e0e0;
+            color: #000000;
+            border: 1px solid #888888;
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-action:hover {
+            background-color: #d0d0d0;
+        }
+
+        /* GRELHA DE 9 JANELAS */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* JANELA DO PRODUTO */
+        .product-card {
+            background-color: #ffffff;
+            border: 1px solid #cccccc;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .product-media {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            background-color: #f0f0f0;
+            border: 1px solid #d0d0d0;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #777777;
+            font-size: 13px;
+        }
+
+        .product-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #222222;
+            margin-bottom: 5px;
+        }
+
+        .product-type {
+            font-size: 12px;
+            color: #666666;
+            margin-bottom: 5px;
+        }
+
+        .product-price {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333333;
+            margin-bottom: 12px;
+        }
+
+        /* MODAIS E PAINÉIS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            border: 1px solid #888888;
+            padding: 25px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            color: #555555;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            color: #333333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cccccc;
+            background-color: #fafafa;
+            font-size: 13px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: #d6d6d6;
+            color: #000000;
+            padding: 10px;
+            border: 1px solid #777777;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #c4c4c4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tela de Acolhimento -->
+    <div id="splash-screen" onclick="enterSite()">
+        <p class="welcome-text">Se sinta acolhida , és incomparável !</p>
+        <p class="sub-text">(Toque para entrar)</p>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div id="main-content">
+        <header>
+            <h2>Chic</h2>
+            <div class="header-btns">
+                <button class="btn-action" onclick="openAdminModal()">⚙️ Painel do Criador</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Grelha com 9 Janelas -->
+            <div class="products-grid" id="products-container"></div>
+        </main>
+    </div>
+
+    <!-- 1. MODAL DO CRIADOR -->
+    <div id="adminModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeAdminModal()">&times;</span>
+            <h3 style="margin-bottom: 15px; font-size: 16px; color: #333;">Painel do Criador</h3>
+            
+            <form id="adminForm" onsubmit="saveProductChanges(event)">
+                <h4 style="font-size: 14px; color: #555; margin-bottom: 10px;">Editar Janela de Produto</h4>
+                
+                <div class="form-group">
+                    <label for="adminSlotSelect">Escolha a Janela para Editar (1 a 9):</label>
+                    <select id="adminSlotSelect" onchange="loadProductToAdminForm()">
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminName">Nome do Produto:</label>
+                    <input type="text" id="adminName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminType">Categoria:</label>
+                    <select id="adminType">
+                        <option value="roupa">Roupa (Requer Tamanhos)</option>
+                        <option value="acessorio">Acessório (Apenas Quantidade)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminPrice">Preço (ex: 15.000 Kz):</label>
+                    <input type="text" id="adminPrice" required>
+                </div>
+
+                <!-- CARREGAR IMAGEM DO PRODUTO DO DISPOSITIVO -->
+                <div class="form-group">
+                    <label for="adminFileInput">📁 Carregar Foto do Produto (Dispositivo):</label>
+                    <input type="file" id="adminFileInput" accept="image/*" onchange="handleFileSelect(event)">
+                </div>
+
+                <div class="form-group">
+                    <label for="adminMediaType">Tipo de Mídia:</label>
+                    <select id="adminMediaType">
+                        <option value="image">Foto (Imagem)</option>
+                        <option value="video">Vídeo</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminSizes">Tamanhos Programados (se for roupa, separados por vírgula):</label>
+                    <input type="text" id="adminSizes" placeholder="ex: XS, S, M, L, XL">
+                </div>
+
+                <button type="submit" class="btn-submit">Guardar Alterações da Janela</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MODAL DE PEDIDO DO COMPRADOR -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeOrderModal()">&times;</span>
+            <h3 style="margin-bottom: 15px; font-size: 16px; color: #333;">Efetuar Pedido</h3>
+            
+            <form id="orderForm" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label for="productSelect">Selecione o Produto:</label>
+                    <select id="productSelect" onchange="updateOptions()" required>
+                        <option value="">-- Escolha um produto --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="sizeGroup" style="display: none;">
+                    <label for="sizeSelect">Tamanho Disponível:</label>
+                    <select id="sizeSelect"></select>
+                </div>
+
+                <div class="form-group" id="quantityGroup" style="display: none;">
+                    <label for="quantityInput">Quantidade:</label>
+                    <input type="number" id="quantityInput" min="1" value="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="clientName">Nome Completo:</label>
+                    <input type="text" id="clientName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="clientPhone">Contacto Telefónico:</label>
+                    <input type="tel" id="clientPhone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="clientAddress">Morada:</label>
+                    <textarea id="clientAddress" rows="3" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryDate">Data Prevista para Entrega:</label>
+                    <input type="date" id="deliveryDate" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Confirmar e Enviar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Inicialização dos 9 produtos
+        let products = Array.from({ length: 9 }, (_, index) => ({
+            id: index + 1,
+            name: "Janela de Produto " + (index + 1),
+            type: index % 2 === 0 ? "roupa" : "acessorio",
+            price: "0,00 Kz",
+            mediaType: "image",
+            mediaUrl: "",
+            sizes: ["S", "M", "L"]
+        }));
+
+        let tempProductImage = "";
+
+        function enterSite() {
+            document.getElementById('splash-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            const select = document.getElementById('productSelect');
+
+            container.innerHTML = '';
+            select.innerHTML = '<option value="">-- Escolha um produto --</option>';
+
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.id;
+                option.textContent = "Janela " + product.id + ": " + product.name;
+                select.appendChild(option);
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+
+                let mediaHtml = '';
+                if (product.mediaUrl) {
+                    if (product.mediaType === 'video') {
+                        mediaHtml = '<video class="product-media" controls><source src="' + product.mediaUrl + '" type="video/mp4"></video>';
+                    } else {
+                        mediaHtml = '<img class="product-media" src="' + product.mediaUrl + '" alt="' + product.name + '">';
+                    }
+                } else {
+                    mediaHtml = '<div class="product-media">[ Janela ' + product.id + ' - Sem Mídia ]</div>';
+                }
+
+                card.innerHTML = 
+                    mediaHtml +
+                    '<div class="product-title">' + product.name + '</div>' +
+                    '<div class="product-type">Tipo: ' + (product.type === 'roupa' ? 'Roupa' : 'Acessório') + '</div>' +
+                    '<div class="product-price">' + product.price + '</div>' +
+                    '<button class="btn-action" style="margin-top:auto;" onclick="openOrderModal(' + product.id + ')">Pedir Este Produto</button>';
+                
+                container.appendChild(card);
+            });
+        }
+
+        /* --- CARREGAR IMAGEM PARA O PRODUTO --- */
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    tempProductImage = e.target.result;
+                    document.getElementById('adminMediaType').value = "image";
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function openAdminModal() {
+            const select = document.getElementById('adminSlotSelect');
+            select.innerHTML = '';
+            products.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = "Janela " + p.id + ": " + p.name;
+                select.appendChild(opt);
+            });
+            document.getElementById('adminModal').style.display = 'flex';
+            loadProductToAdminForm();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').style.display = 'none';
+        }
+
+        function loadProductToAdminForm() {
+            const slotId = document.getElementById('adminSlotSelect').value;
+            const product = products.find(p => p.id == slotId);
+            if (!product) return;
+
+            document.getElementById('adminName').value = product.name;
+            document.getElementById('adminType').value = product.type;
+            document.getElementById('adminPrice').value = product.price;
+            document.getElementById('adminMediaType').value = product.mediaType;
+            document.getElementById('adminSizes').value = product.sizes.join(', ');
+            document.getElementById('adminFileInput').value = '';
+            tempProductImage = product.mediaUrl;
+        }
+
+        function saveProductChanges(event) {
+            event.preventDefault();
+            const slotId = document.getElementById('adminSlotSelect').value;
+            const product = products.find(p => p.id == slotId);
+
+            product.name = document.getElementById('adminName').value;
+            product.type = document.getElementById('adminType').value;
+            product.price = document.getElementById('adminPrice').value;
+            product.mediaType = document.getElementById('adminMediaType').value;
+            product.mediaUrl = tempProductImage;
+            
+            const sizesInput = document.getElementById('adminSizes').value;
+            product.sizes = sizesInput ? sizesInput.split(',').map(s => s.trim()) : [];
+
+            renderProducts();
+            closeAdminModal();
+            alert("Janela " + slotId + " atualizada com sucesso!");
+        }
+
+        function openOrderModal(productId) {
+            document.getElementById('orderModal').style.display = 'flex';
+            if (productId) {
+                document.getElementById('productSelect').value = productId;
+                updateOptions();
+            }
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function updateOptions() {
+            const selectedId = document.getElementById('productSelect').value;
+            const sizeGroup = document.getElementById('sizeGroup');
+            const quantityGroup = document.getElementById('quantityGroup');
+            const sizeSelect = document.getElementById('sizeSelect');
+
+            if (!selectedId) {
+                sizeGroup.style.display = 'none';
+                quantityGroup.style.display = 'none';
+                return;
+            }
+
+            const product = products.find(p => p.id == selectedId);
+
+            if (product.type === 'roupa') {
+                sizeGroup.style.display = 'block';
+                quantityGroup.style.display = 'block';
+                sizeSelect.innerHTML = '';
+                product.sizes.forEach(size => {
+                    const opt = document.createElement('option');
+                    opt.value = size;
+                    opt.textContent = size;
+                    sizeSelect.appendChild(opt);
+                });
+            } else if (product.type === 'acessorio') {
+                sizeGroup.style.display = 'none';
+                quantityGroup.style.display = 'block';
+            }
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const productId = document.getElementById('productSelect').value;
+            const product = products.find(p => p.id == productId);
+            const clientName = document.getElementById('clientName').value;
+            const clientPhone = document.getElementById('clientPhone').value;
+            const clientAddress = document.getElementById('clientAddress').value;
+            const deliveryDate = document.getElementById('deliveryDate').value;
+            const quantity = document.getElementById('quantityInput').value;
+            const size = product.type === 'roupa' ? document.getElementById('sizeSelect').value : 'N/A';
+
+            const emailBody = "NOVO PEDIDO:\n\n" +
+                "Produto: " + product.name + "\n" +
+                "Tipo: " + product.type + "\n" +
+                "Tamanho: " + size + "\n" +
+                "Quantidade: " + quantity + "\n" +
+                "Nome: " + clientName + "\n" +
+                "Contacto: " + clientPhone + "\n" +
+                "Morada: " + clientAddress + "\n" +
+                "Data Prevista: " + deliveryDate;
+
+            window.location.href = "mailto:seuemail@dominio.com?subject=" + encodeURIComponent("Novo Pedido - " + product.name) + "&body=" + encodeURIComponent(emailBody);
+
+            closeOrderModal();
+            document.getElementById('orderForm').reset();
+        }
+
+        window.onload = renderProducts;
+    </script>
+</body>
+</html>
